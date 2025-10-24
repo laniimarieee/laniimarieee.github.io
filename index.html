@@ -1,1 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Random Taco Bell — Mini Menu</title>
+<style>
+  :root{
+    --bg:#0b0326;
+    --panel:#1b0637;
+    --pop:#ff2ea6; /* magenta */
+    --accent:#7a3cff; /* purple */
+    --muted:#cfc7df;
+    --glass: rgba(255,255,255,0.04);
+    --radius:14px;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
 
+  html,body{height:100%;margin:0;background:
+    radial-gradient(1200px 600px at 10% 10%, rgba(122,60,255,0.15), transparent 8%),
+    linear-gradient(180deg, #070017 0%, #0b0326 100%); color:var(--muted);}
+  .app {
+    min-height:100dvh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:36px;
+    gap:24px;
+  }
+
+  .card {
+    width:min(980px,96%);
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:var(--radius);
+    box-shadow: 0 10px 30px rgba(2,1,12,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    display:grid;
+    grid-template-columns: 320px 1fr;
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,0.03);
+  }
+
+  /* Left column: logo + random image-ish */
+  .left {
+    background: linear-gradient(135deg, rgba(122,60,255,0.12), rgba(255,46,166,0.06));
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .logo {
+    width:120px;height:120px;border-radius:50%;
+    display:grid;place-items:center;
+    background: conic-gradient(from 180deg at 50% 50%, var(--pop), var(--accent));
+    box-shadow: 0 6px 24px rgba(122,60,255,0.14);
+    color:white;font-weight:700;font-size:20px;
+    border:4px solid rgba(255,255,255,0.06);
+  }
+  .left p { margin:0; color:#fff; font-weight:600; letter-spacing:0.2px;}
+  .left small { color:rgba(255,255,255,0.7); }
+
+  /* Right column */
+  .main {
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  header h1 {
+    margin:0;
+    color:var(--muted);
+    font-size:20px;
+    letter-spacing:0.2px;
+  }
+  header .slogan {
+    color:rgba(255,255,255,0.65);
+    font-size:13px;
+  }
+
+  /* Menu card */
+  .menu-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+    border-radius:12px; padding:18px; display:flex; gap:16px; align-items:flex-start;
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .menu-thumb {
+    width:120px;height:90px;border-radius:10px;flex:0 0 120px;
+    background: linear-gradient(135deg, rgba(255,46,166,0.12), rgba(122,60,255,0.08));
+    display:flex;align-items:center;justify-content:center;font-size:32px;
+    color:white;box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  }
+  .menu-body { flex:1; }
+  .menu-title { font-size:18px;color:#fff;margin:0 0 6px 0; }
+  .menu-desc { margin:0;color:rgba(255,255,255,0.7); font-size:13px; }
+  .menu-meta { margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .pill { padding:6px 10px; background:var(--glass); border-radius:999px; font-size:12px; color:var(--muted); border:1px solid rgba(255,255,255,0.02); }
+
+  /* Controls */
+  .controls {
+    display:flex; gap:10px; margin-top:8px;
+  }
+  .btn {
+    appearance:none; border:0; padding:10px 14px; border-radius:10px; font-weight:700; cursor:pointer;
+    background:linear-gradient(90deg,var(--pop),var(--accent)); color:white; box-shadow: 0 6px 18px rgba(122,60,255,0.16);
+    transition:transform .14s ease, box-shadow .14s ease, opacity .12s ease;
+  }
+  .btn:active{ transform:translateY(2px) scale(.997); }
+  .btn.secondary {
+    background:transparent; border:1px solid rgba(255,255,255,0.06); color:var(--muted); box-shadow:none;
+  }
+
+  /* Fun confetti-like stars */
+  .sparkles{
+    position:relative; pointer-events:none;
+  }
+  .sparkles span{
+    position:absolute;width:8px;height:8px;border-radius:2px;opacity:.9; transform:rotate(20deg);
+    filter:blur(.2px);
+  }
+
+  footer { margin-top:auto; display:flex; justify-content:space-between; align-items:center; gap:12px; color:rgba(255,255,255,0.6); font-size:13px; }
+
+  /* Responsive */
+  @media (max-width:800px){
+    .card{ grid-template-columns: 1fr; }
+    .left{ padding:18px; flex-direction:row; gap:12px; justify-content:flex-start; text-align:left; }
+    .logo{ width:64px;height:64px;font-size:14px; }
+    .menu-thumb{ display:none; }
+  }
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <section class="card" role="region" aria-label="Random Taco Bell generator">
+    <div class="left" aria-hidden="false">
+      <div class="logo" aria-hidden="true">TB</div>
+      <div>
+        <p id="flavorLine">Live Más — but random</p>
+        <small id="subline">Hit the button for a surprise menu concept ✨</small>
+      </div>
+    </div>
+
+    <div class="main">
+      <header>
+        <div>
+          <h1 id="title">Random Taco Bell</h1>
+          <div class="slogan" id="slogan">A tiny generator of fake menu ideas — silly & shareable</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:12px;color:rgba(255,255,255,0.6)">Made with 🌮 & JavaScript</div>
+        </div>
+      </header>
+
+      <div class="menu-card" aria-live="polite" id="card">
+        <div class="menu-thumb" id="thumb" aria-hidden="true">🌮</div>
+        <div class="menu-body">
+          <h2 class="menu-title" id="menuName">Midnight Crunchwrap Supreme</h2>
+          <p class="menu-desc" id="menuDesc">A toasted tortilla layered with crunchy chips, seasoned beef, nacho cheese, and a surprise drizzle of chipotle crema.</p>
+          <div class="menu-meta" id="meta">
+            <span class="pill" id="price">$2.99</span>
+            <span class="pill" id="time">Available: 10PM–4AM</span>
+            <span class="pill" id="tag">Limited</span>
+          </div>
+
+          <div class="controls" role="toolbar" aria-label="Controls">
+            <button class="btn" id="randomize">Get Random 🌮</button>
+            <button class="btn secondary" id="remix" title="Remix description">Remix</button>
+            <button class="btn secondary" id="copy" title="Copy card text">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+
+      <footer>
+        <div>Not an official Taco Bell page — purely for fun.</div>
+        <div>Tip: press <kbd>Space</kbd> to randomize</div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<script>
+/* --- Data: playful menu parts --- */
+const ITEMS = [
+  {name: "Cheesy Chalupa Crunch", emoji:"🧀", desc:"A chalupa shell stuffed with triple-cheese melt, cilantro lime rice, crunchy corn fritos, and a smoky salsa.", price:2.49, tag:"New"},
+  {name: "Dorito Loco Quesarito", emoji:"🔥", desc:"Warm quesadilla wrap with Doritos inside, slow-cooked beef, creamy chipotle sauce and pico de gallo.", price:3.99, tag:"Fan Favorite"},
+  {name: "Midnight Crunchwrap Supreme", emoji:"🌙", desc:"Toasted tortilla, seasoned crumbles, lettuce, nacho cheese, tortilla chips for crunch, signature crema drizzle.", price:2.99, tag:"Late Night"},
+  {name: "Fiesta Taco Tower", emoji:"🌮", desc:"Three stacked mini tacos with alternating salsas, pepper crema and a crunchy cilantro-lime slaw.", price:4.49, tag:"Limited"},
+  {name: "Volcano Nacho Pockets", emoji:"🌋", desc:"Pocketed nachos filled with spicy beef, lava cheese, and cooling avocado crema.", price:3.49, tag:"Spicy"},
+  {name: "BBQ Crunch Roll", emoji:"🥓", desc:"Smoky BBQ strips, crispy onions, shredded cheese wrapped and flash-seared; served with tangy dip.", price:3.29, tag:"New"},
+  {name: "Citrus Baja Bowl", emoji:"🥗", desc:"Bright citrus-marinated chicken, black beans, guac, cilantro rice, and crunchy pepitas.", price:5.49, tag:"Healthy-ish"},
+  {name: "Sweet Heat Gordita", emoji:"🍯", desc:"Gordita shell brushed with honey-chipotle glaze, filled with pulled chicken and pickled onions.", price:2.79, tag:"Sweet-Savory"}
+];
+
+const SUBLINES = [
+  "Crunchy ideas for hungry humans.",
+  "Tomorrow's menu? Maybe. Today's snack? Definitely.",
+  "Taste-test in imagination first.",
+  "Designed for late-night cravings and bold decisions."
+];
+
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function money(n){ return `$${Number(n).toFixed(2)}`; }
+
+/* DOM refs */
+const menuName = document.getElementById('menuName');
+const menuDesc = document.getElementById('menuDesc');
+const priceEl = document.getElementById('price');
+const tagEl = document.getElementById('tag');
+const thumb = document.getElementById('thumb');
+const subline = document.getElementById('subline');
+const randomBtn = document.getElementById('randomize');
+const remixBtn = document.getElementById('remix');
+const copyBtn = document.getElementById('copy');
+const sparkles = document.getElementById('sparkles');
+
+/* Accessibility: announce changes */
+function announce(text){
+  // aria-live region is the card itself; we'll also optionally create a small, short-lived screenreader hint
+  const sr = document.createElement('span');
+  sr.setAttribute('role','status');
+  sr.style.position='absolute';
+  sr.style.width='1px'; sr.style.height='1px'; sr.style.overflow='hidden';
+  sr.style.clip='rect(1px, 1px, 1px, 1px)';
+  sr.textContent = text;
+  document.body.appendChild(sr);
+  setTimeout(()=>sr.remove(),900);
+}
+
+/* Randomize card content */
+function populate(item){
+  menuName.textContent = item.name;
+  menuDesc.textContent = item.desc;
+  priceEl.textContent = money(item.price);
+  tagEl.textContent = item.tag;
+  thumb.textContent = item.emoji;
+  subline.textContent = rand(SUBLINES);
+  animateSparkles();
+  announce(`${item.name} — ${item.tag}, priced ${money(item.price)}`);
+}
+
+/* Remix description: shuffle words a bit to sound playful */
+function remix(){
+  const base = menuDesc.textContent.split(' ');
+  // small shuffle
+  for(let i=0;i<3;i++){
+    const a = Math.floor(Math.random()*base.length);
+    const b = Math.floor(Math.random()*base.length);
+    [base[a],base[b]]=[base[b],base[a]];
+  }
+  // ensure punctuation ends nicely
+  let text = base.join(' ');
+  if(!/[.!?]$/.test(text)) text = text.replace(/,$/,'') + '.';
+  menuDesc.textContent = text;
+  announce('Description remixed');
+}
+
+/* Copy text of card */
+async function copyCard(){
+  const text = `${menuName.textContent} — ${menuDesc.textContent} Price: ${priceEl.textContent}. ${tagEl.textContent}`;
+  try {
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = 'Copied ✓';
+    setTimeout(()=>copyBtn.textContent = 'Copy',1200);
+    announce('Card copied to clipboard');
+  } catch(e){
+    copyBtn.textContent = 'Copy (Failed)';
+    setTimeout(()=>copyBtn.textContent = 'Copy',1200);
+  }
+}
+
+/* Visual sparkle animation */
+function animateSparkles(){
+  sparkles.innerHTML='';
+  const count = 10 + Math.floor(Math.random()*8);
+  for(let i=0;i<count;i++){
+    const el = document.createElement('span');
+    const size = 6 + Math.random()*12;
+    el.style.width = el.style.height = size + 'px';
+    el.style.left = (10 + Math.random()*80) + '%';
+    el.style.top = (10 + Math.random()*70) + '%';
+    el.style.background = Math.random()>0.5 ? 'var(--pop)' : 'var(--accent)';
+    el.style.opacity = 0.8;
+    el.style.transform = `rotate(${Math.random()*360}deg)`;
+    sparkles.appendChild(el);
+    // animate
+    el.animate([
+      { transform: 'translateY(0) scale(1)', opacity:1 },
+      { transform: `translateY(-${20 + Math.random()*30}px) scale(.4)`, opacity:0 }
+    ], { duration: 900 + Math.random()*700, easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+  // remove after a bit
+  setTimeout(()=>sparkles.innerHTML='',1600);
+}
+
+/* Keyboard shortcut: space to randomize (when not typing) */
+document.addEventListener('keydown', (e)=>{
+  if(e.code === 'Space' && !['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){
+    e.preventDefault();
+    randomBtn.click();
+  }
+});
+
+/* Event bindings */
+randomBtn.addEventListener('click', ()=> populate(rand(ITEMS)));
+remixBtn.addEventListener('click', remix);
+copyBtn.addEventListener('click', copyCard);
+
+/* Initialize with a random item */
+populate(rand(ITEMS));
+
+/* Small accessibility: focus styles */
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  if(el.classList && el.classList.contains('btn')){
+    el.style.boxShadow = '0 8px 26px rgba(122,60,255,0.22)';
+    el.style.outline = '3px solid rgba(122,60,255,0.12)';
+  }
+});
+document.addEventListener('focusout', e => {
+  const el = e.target;
+  if(el.classList && el.classList.contains('btn')){
+    el.style.boxShadow = '';
+    el.style.outline = '';
+  }
+});
+</script>
+</body>
+</html>
